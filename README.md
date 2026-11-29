@@ -47,7 +47,7 @@ The weights and scores are expert judgement. Lithology was considered but left o
 | Layer | Source | Resolution |
 | :---- | :---- | :---- |
 | Elevation (DEM) | SRTM, from USGS EarthExplorer | About 30 m |
-| NDVI | Sentinel-2 Level-2A (31 March 2024), Google Earth Engine | 10 m |
+| NDVI | Sentinel-2 Level-2A , Google Earth Engine | 10 m |
 | Land cover | ESA WorldCover 2021 (v200), Google Earth Engine | 10 m |
 | Rainfall | WorldClim V1, BIO12 (annual precipitation), Google Earth Engine | About 1 km |
 | District boundary | geoBoundaries ADM2 (India) | Vector |
