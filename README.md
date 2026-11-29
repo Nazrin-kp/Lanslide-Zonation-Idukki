@@ -1,186 +1,114 @@
-<img width="657" height="639" alt="Screenshot 2026-11-23 at 3 01 06 PM" src="https://github.com/user-attachments/assets/276232c0-a8f9-4fcb-be08-2c634a7b7caf" /># Landslide Hazard Zonation Mapping using GIS, Remote Sensing and AHP
+# Landslide Susceptibility Mapping, Idukki District, Kerala
 
-## Overview
+A landslide susceptibility map of Idukki District, Kerala, built with GIS, remote sensing and the Analytical Hierarchy Process (AHP), and checked against 2,185 mapped landslides from the 2018 Kerala monsoon (AUC = 0.74).
 
-This project presents a **Landslide Susceptibility (Hazard Zonation) Map** for **Idukki District, Kerala, India** using **Geographic Information Systems (GIS)**, **Remote Sensing** and the **Analytical Hierarchy Process (AHP)**. The objective is to identify areas with different levels of landslide susceptibility to support disaster risk reduction and land use planning.
-
-The map is validated against **2,185 mapped landslides** from the 2018 Kerala monsoon (AUC = 0.74).
-
-The entire workflow was developed in **Python using Google Colab**, with raster processing, visualization and weighted overlay analysis performed using open source geospatial libraries.
-
-<p align="center">
-  <img src="<img width="657" height="639" alt="Screenshot 2026-11-23 at 3 01 06 PM" src="https://github.com/user-attachments/assets/cb060564-63e8-4169-ac77-28d82bd7acb7" />
-">
-</p>
+![Landslide susceptibility map of Idukki District](outputs/figures/Landslide_Susceptibility_Map_v2.png)
 
 ---
 
 ## Study Area
 
-- **Location:** Idukki District, Kerala, India
-- **Terrain:** Mountainous region of the Western Ghats
-- **Major Hazard:** Rainfall induced landslides
+Idukki District, in the Western Ghats of Kerala. The terrain is mountainous and landslides are mostly rainfall induced.
 
 ---
 
-## Methodology
+## Method
 
-The susceptibility model was developed using the **Analytical Hierarchy Process (AHP)**.
+Six factors were combined using AHP weights:
 
-### Workflow
+| Factor | Weight |
+| :---- | :---- |
+| Slope | 0.367 |
+| Rainfall | 0.232 |
+| Drainage density | 0.137 |
+| Land use / land cover | 0.128 |
+| NDVI | 0.081 |
+| Aspect | 0.055 |
 
-1. DEM preprocessing
-2. Terrain analysis (slope and aspect)
-3. Hydrological analysis (drainage density)
-4. NDVI generation
-5. Land Use / Land Cover (LULC) processing
-6. Rainfall processing
-7. Raster alignment and reclassification
-8. AHP weight assignment (consistency ratio 0.012, below the 0.10 limit)
-9. Landslide Susceptibility Index (LSI) computation
-10. Susceptibility classification (five classes using quantile breaks, 20% of the district each)
-11. Validation against the 2018 Kerala landslide inventory
-12. Export of final outputs
+Steps:
 
----
+1. Prepare the DEM and derive slope and aspect
+2. Derive drainage density from the stream network
+3. Prepare NDVI, land cover and rainfall layers
+4. Align all layers to the same grid and score each factor from 1 (low) to 5 (high)
+5. Compute AHP weights (consistency ratio 0.012, below the 0.10 limit)
+6. Combine the weighted layers into a Landslide Susceptibility Index
+7. Classify the index into five classes (Very Low to Very High, 20% of the district each)
+8. Validate against the 2018 landslide inventory
 
-## Conditioning Factors
+All processing was done in Python (Google Colab), and QGIS was used to view and check the layers.
 
-The final susceptibility model uses six conditioning factors:
-
-- Slope
-- Aspect
-- Drainage Density
-- Rainfall
-- NDVI (Normalized Difference Vegetation Index)
-- Land Use / Land Cover (LULC)
-
-### Note
-
-Lithology (Geology) was initially considered but excluded from the final model because the available geological sheet (58C13) did not provide complete spatial coverage of the study area.
+The weights and scores are expert judgement. Lithology was considered but left out, because the available geological sheet (58C13) did not cover the whole district.
 
 ---
 
-## Data Availability
+## Data
 
-Due to GitHub file size limitations, the datasets used in this study are hosted separately:
+| Layer | Source | Resolution |
+| :---- | :---- | :---- |
+| Elevation (DEM) | SRTM, from USGS EarthExplorer | About 30 m |
+| NDVI | Sentinel-2 Level-2A (31 March 2024), Google Earth Engine | 10 m |
+| Land cover | ESA WorldCover 2021 (v200), Google Earth Engine | 10 m |
+| Rainfall | WorldClim V1, BIO12 (annual precipitation), Google Earth Engine | About 1 km |
+| District boundary | geoBoundaries ADM2 (India) | Vector |
+| Landslides (validation) | van Westen (2020), DANS | Points |
 
-**Dataset:** https://drive.google.com/drive/folders/12lpMEmCydKSURo0EAerpUobpOKccTZSm?usp=sharing
+All layers were aligned to the DEM grid (about 30 m) before analysis.
 
-The landslide inventory used for validation is available from DANS:
-
-van Westen, C.J. (2020). *Landslide inventory of the 2018 monsoon rainfall in Kerala, India.* DANS. https://doi.org/10.17026/DANS-X6C-Y7X2 (CC BY 4.0). See also Hao et al. (2020), *Earth System Science Data*, 12, 2899.
+Landslide inventory: van Westen, C.J. (2020). *Landslide inventory of the 2018 monsoon rainfall in Kerala, India.* DANS. [https://doi.org/10.17026/DANS-X6C-Y7X2](https://doi.org/10.17026/DANS-X6C-Y7X2) (CC BY 4.0). See also Hao et al. (2020), *Earth System Science Data*, 12, 2899.
 
 ---
 
 ## Validation
 
-The map was validated against **2,185 landslides** from the 2018 Kerala monsoon inventory (van Westen, 2020), using the AUC (area under the ROC curve) and the frequency ratio (FR).
+The map was checked against 2,185 landslides from the 2018 inventory, using the AUC (area under the ROC curve) and the frequency ratio (landslide share divided by area share, where above 1 means more landslides than expected by chance).
 
 | Class | Landslides (%) | Area (%) | Frequency Ratio |
-|---|---|---|---|
+| :---- | :---- | :---- | :---- |
 | Very Low | 3.6 | 20 | 0.18 |
 | Low | 7.2 | 20 | 0.36 |
 | Moderate | 13.9 | 20 | 0.70 |
 | High | 25.4 | 20 | 1.27 |
 | Very High | 49.9 | 20 | 2.49 |
 
-- **AUC = 0.738**, which is acceptable discrimination.
-- The Very High class covers 20% of the area and contains about 50% of the landslides. High and Very High together cover 40% of the area and contain about 75% of the landslides.
-- A frequency ratio above 1 means more landslides than expected by chance.
+- **AUC = 0.74**, which is acceptable agreement.
+- The High and Very High classes cover 40% of the area and contain about 75% of the landslides.
 
-<p align="center">
-  <img src="AHP_validation.png" width="85%" alt="ROC curve and frequency ratio by class">
-</p>
+![ROC curve and frequency ratio by class](outputs/figures/AHP_validation.png)
 
-An earlier check with only 7 events from the NASA Global Landslide Catalog gave an AUC of about 0.56, close to chance. It was too small to be reliable, so it was replaced by the full inventory validation above.
+---
 
-### Limitations
+## Limitations
 
 - The inventory covers a single event (2018).
-- Many landslides are cut slope and road failures, so part of the pattern may reflect human disturbance.
-- NDVI (2024) and land cover (2021) are from after 2018.
-- Non landslide points are random pixels, not confirmed stable ground.
+- Many landslides are road cut and slope cut failures, so part of the pattern reflects human disturbance.
+- The layers come from different years, and rainfall is a long-term average, so the map does not capture the 2018 rainfall itself.
 - Soil depth, curvature and complete lithology are not included.
 
+This map is indicative and is not a substitute for a site level geotechnical investigation.
+
 ---
 
-## Repository Structure
+## Repository and How to Run
 
-```text
-Landslide-Hazard-Zonation/
-│
-├── notebooks/
-│   ├── 01_DEM_Preprocessing.ipynb
-│   ├── 02_Terrain_Analysis.ipynb
-│   ├── 03_Hydrological_Analysis.ipynb
-│   ├── 04_NDVI_Analysis.ipynb
-│   ├── 05_LULC_Analysis.ipynb
-│   ├── 06_Rainfall.ipynb
-│   ├── 09_Final_Model_v2.ipynb
-│   ├── 10_AHP_Validation_only.ipynb
-│   └── old/   (earlier versions, kept for reference)
-│
-├── data/
-├── outputs/
-├── README.md
-├── requirements.txt
-└── .gitignore
+```
+notebooks/   01 to 06 (data preparation), 07 (model), 08 (validation)
+outputs/     rasters, aligned rasters, figures and result tables
 ```
 
----
-
-## Technologies Used
-
-- Python
-- Google Colab
-- Rasterio
-- NumPy
-- Pandas
-- Matplotlib
-- GeoPandas
-- SciPy
-- scikit-learn
-- GIS and Remote Sensing
-- Analytical Hierarchy Process (AHP)
+Notebooks 01 to 06 document how each layer was prepared. The processed layers are in the `outputs` folder of this repository. To reproduce the susceptibility model and its validation, copy `outputs` to Google Drive in a folder named `Landslide-Hazard-Zonation`, mount Drive in the notebook, and run notebook 07, then 08. Notebook 08 also needs the 2018 landslide inventory from the DANS link above.
 
 ---
 
-## Outputs
+## Future Work
 
-The project generates:
-
-- Landslide Susceptibility Index (LSI)
-- Classified susceptibility map
-- Area percentage statistics
-- Validation results (AUC and frequency ratio)
-- GeoTIFF outputs
-- PNG visualizations
-
----
-
-## Applications
-
-- Preliminary landslide susceptibility screening
-- Support for disaster management and land use planning
-- Starting point for infrastructure and environmental planning
-
-*This map is indicative and is not a substitute for site level geotechnical investigation.*
-
----
-
-## Future Improvements
-
-- Compare AHP with a Random Forest model using spatial cross validation
-- Add curvature, soil depth, distance to roads and streams
-- Integrate lithology with complete geological datasets
-- Web GIS deployment for interactive visualization
+- Add dynamic rainfall and soil moisture, so the map changes with the weather
+- Add curvature, soil depth and distance to roads and streams
+- Include lithology with complete geological data
+- Compare AHP with a machine learning model using spatial cross validation
 
 ---
 
 ## Author
 
-**Nazrin Khan P**
-
-B.Tech Civil Engineering
-Cochin University of Science and Technology (CUSAT)
+**Nazrin Khan P**, B.Tech Civil Engineering, Cochin University of Science and Technology (CUSAT)
